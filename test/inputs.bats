@@ -30,6 +30,16 @@ trailer_file() {
   head -c $((512 - ${#tail})) /dev/zero >>"${file}"
 }
 
+dmg_image() {
+  local file="$1"
+  local raw="${file%.*}.img"
+  {
+    printf 'kakikomi payload\n'
+    head -c 65519 /dev/zero
+  } >"${raw}"
+  hdiutil convert "${raw}" -format UDZO -o "${file}" >/dev/null
+}
+
 opening() {
   disk_test_run kakikomi "$1" /dev/null </dev/null
 }
@@ -287,9 +297,7 @@ opening() {
 @test "kakikomi converts a dmg image to raw with hdiutil" {
   # Arrange
   [[ "${KAKIKOMI_TEST_OS}" == "Darwin" ]] || skip "hdiutil ships with macOS only"
-  mkdir -p "${WORK}/folder"
-  printf 'payload\n' >"${WORK}/folder/file.txt"
-  hdiutil create -srcfolder "${WORK}/folder" -format UDZO -o "${WORK}/disk.dmg" >/dev/null
+  dmg_image "${WORK}/disk.dmg"
 
   # Act
   run opening "${WORK}/disk.dmg"
@@ -302,9 +310,7 @@ opening() {
 @test "kakikomi stops when hdiutil cannot convert a dmg image" {
   # Arrange
   [[ "${KAKIKOMI_TEST_OS}" == "Darwin" ]] || skip "hdiutil ships with macOS only"
-  mkdir -p "${WORK}/folder"
-  printf 'payload\n' >"${WORK}/folder/file.txt"
-  hdiutil create -srcfolder "${WORK}/folder" -format UDZO -o "${WORK}/disk.dmg" >/dev/null
+  dmg_image "${WORK}/disk.dmg"
   disk_test_shim hdiutil "[ \"\$1\" = convert ] && exit 1
 exec \"\$REAL\" \"\$@\""
 
