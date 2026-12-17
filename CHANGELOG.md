@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.1.2](https://github.com/gufranco/kakikomi/compare/v4.1.1...v4.1.2) (2026-12-17)
+
+### Bug Fixes
+
+* **deps:** bump cross-spawn and semver ([0ade428](https://github.com/gufranco/kakikomi/commit/0ade428db02357b1122c76659c3a0bc1e00005b5))
+
 ## [4.1.1](https://github.com/gufranco/kakikomi/compare/v4.1.0...v4.1.1) (2026-11-11)
 
 
